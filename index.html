@@ -7,23 +7,37 @@
   <title>С Новым 2027 годом! | Зимняя открытка</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="arcade.css">
+  <link rel="stylesheet" href="themes.css">
   <script defer src="script.js"></script>
   <script defer src="cases.js"></script>
   <script defer src="minigames.js"></script>
   <script defer src="arcade.js"></script>
+  <script defer src="themes.js"></script>
+  <script defer src="extras.js"></script>
 </head>
-<body>
+<body data-style="cinema">
+  <div id="winter-loader" role="status" aria-label="Загрузка открытки"><div class="loader-inner"><div class="yeti-track"><div class="yeti"><div class="yeti-arm left"></div><div class="yeti-arm right"></div><div class="yeti-face"><i></i><i></i><b></b></div><div class="yeti-leg left"></div><div class="yeti-leg right"></div></div></div><strong>Встречаем 2027!</strong><small>Йети спешит к празднику…</small><div class="loader-bar"></div></div></div>
   <div class="snow" id="snow" aria-hidden="true"></div>
   <canvas id="fireworks" aria-hidden="true"></canvas>
   <main>
     <header class="top">
-      <span class="brand">❄ ЗИМНЯЯ ОТКРЫТКА</span>
-      <span class="date">31 декабря • 2026</span>
+      <span class="brand"><span class="brand-badge" aria-hidden="true">❄</span><span>Зима <b>2027</b></span></span>
+      <span class="date">ПРАЗДНИК БЛИЖЕ, ЧЕМ КАЖЕТСЯ</span>
     </header>
-    <section class="hero">
+    <nav class="stylebar" aria-label="Выбор оформления">
+      <span class="style-label">Выбери настроение</span>
+      <div class="style-options">
+        <button class="style-choice" data-select-style="cinema" aria-pressed="true"><i class="swatch cinema-swatch"></i> Сказка</button>
+        <button class="style-choice" data-select-style="glass" aria-pressed="false"><i class="swatch glass-swatch"></i> Liquid Glass</button>
+        <button class="style-choice" data-select-style="minimal" aria-pressed="false"><i class="swatch minimal-swatch"></i> Минимализм</button>
+        <button class="style-choice" data-select-style="vintage" aria-pressed="false"><i class="swatch vintage-swatch"></i> Винтаж</button>
+        <button class="style-choice" data-select-style="neon" aria-pressed="false"><i class="swatch neon-swatch"></i> Неон</button>
+      </div>
+    </nav>
+    <section class="hero"><div class="cinematic-art" aria-hidden="true"></div>
       <div class="hero-copy">
         <p class="eyebrow">Пусть сбудется самое важное</p>
-        <h1>С Новым<br><span>2027</span> годом!</h1>
+        <h1>С Новым<br><span>2027</span><span class="year-tail"> годом!</span></h1>
         <p class="intro">Пусть впереди будет больше тёплых встреч, волшебных моментов и счастливых дней.</p>
         <div class="countdown-wrap">
           <h2 id="timer-title">До Нового года осталось</h2>
@@ -34,9 +48,10 @@
             <div><strong id="seconds">00</strong><small>секунд</small></div>
           </div>
         </div>
+        <a class="cinema-cta" href="#arcade-title">Начать новогоднее приключение <span>✦</span></a>
       </div>
       <div class="scene" id="scene" role="img" aria-label="Новогодняя ёлка под звёздным зимним небом">
-        <div class="moon"></div>
+        <div class="moon"></div><div class="aurora"></div><div class="forest forest-left"></div><div class="forest forest-right"></div>
         <div class="stars" aria-hidden="true">✦　·　　　✧<br>　　·　　　　　·<br>✧　　　　　　✦</div>
         <div class="hill hill-back"></div><div class="hill hill-front"></div>
         <svg class="tree" viewBox="0 0 300 340" aria-hidden="true">
@@ -59,12 +74,13 @@
           <g class="ornaments"><circle cx="145" cy="109" r="8" fill="#efbfae"/><circle cx="109" cy="180" r="8" fill="#f3cf83"/><circle cx="194" cy="195" r="9" fill="#e98d9b"/><circle cx="81" cy="266" r="9" fill="#d0bff0"/><circle cx="160" cy="255" r="9" fill="#f2d89e"/><circle cx="224" cy="277" r="9" fill="#efbfae"/></g>
           <path class="tree-star" d="M150 0 157 19 178 19 161 32 167 52 150 40 133 52 139 32 122 19 143 19Z" fill="#ffda91"/>
         </svg>
-        <div class="presents" aria-hidden="true"><span>🎁</span><span>🎁</span><span>🎁</span></div>
+        <div class="presents" aria-hidden="true"><span class="gift-box gift-one"></span><span class="gift-box gift-two"></span><span class="gift-box gift-three"></span></div>
         <span class="scene-caption">Загадай желание под звёздами</span>
       </div>
     </section>
     <section class="experience" aria-labelledby="interactive-title">
-      <div class="section-head"><div><p class="eyebrow">Шесть маленьких чудес</p><h2 id="interactive-title">Сделай праздник своим</h2></div><p>Нажимай, чтобы оживить открытку.</p></div>
+      <div class="section-head"><div><p class="eyebrow">Ёлочная мастерская</p><h2 id="interactive-title">Сделай праздник своим</h2></div><p>Нажимай, чтобы оживить открытку.</p></div>
+      <div class="cinema-scene-slot" id="cinema-scene-slot"></div>
       <div class="interactions">
         <button id="snow-btn" class="action" aria-pressed="true"><span class="icon">❄</span><span><b>Снег</b><small id="snow-state">Остановить снегопад</small></span><i class="indicator"></i></button>
         <button id="lights-btn" class="action" aria-pressed="true"><span class="icon">✨</span><span><b>Гирлянда</b><small id="lights-state">Погасить огоньки</small></span><i class="indicator"></i></button>
@@ -72,23 +88,31 @@
         <button id="wish-btn" class="action"><span class="icon">💌</span><span><b>Пожелание</b><small>Получить поздравление</small></span></button>
         <button id="theme-btn" class="action" aria-pressed="false"><span class="icon">🌙</span><span><b>Зимнее небо</b><small id="theme-state">Включить рассвет</small></span></button>
         <button id="firework-btn" class="action"><span class="icon">🎆</span><span><b>Салют</b><small>Запустить фейерверк</small></span></button>
+        <button id="aurora-btn" class="action" aria-pressed="false"><span class="icon">🌌</span><span><b>Сияние</b><small>Включить северное сияние</small></span><i class="indicator"></i></button>
+        <button id="decorate-btn" class="action"><span class="icon">🎀</span><span><b>Укрась ёлку</b><small>Добавить украшения</small></span></button>
+        <button id="name-btn" class="action"><span class="icon">💫</span><span><b>Твоё имя</b><small>Создать личное поздравление</small></span></button>
+        <button id="confetti-btn" class="action"><span class="icon">🎉</span><span><b>Хлопушка</b><small>Запустить конфетти</small></span></button>
       </div>
       <p class="message" id="message" aria-live="polite">Пусть этот год будет по-настоящему твоим ✨</p>
     </section>
     <section class="arcade" aria-labelledby="arcade-title">
       <div class="section-head arcade-head"><div><p class="eyebrow">Зимняя игротека</p><h2 id="arcade-title">Праздник продолжается</h2></div><p>Открывай сюрпризы и ставь новые рекорды.</p></div>
-      <button class="arcade-case" data-arcade="cases"><div class="case-illustration" aria-hidden="true"><span>🎁</span><i>❄</i><i>✦</i></div><div><span class="game-tag">КОЛЛЕКЦИЯ · 8 СУВЕНИРОВ</span><strong>Новогодний кейс</strong><small>Прокрути праздничную ленту и получи виртуальный сувенир.</small><span class="arcade-cta">Открыть бесплатно</span></div></button>
+      <div class="arcade-feature-grid"><button class="arcade-case" data-arcade="cases"><div class="case-illustration" aria-hidden="true"><span>🎁</span><i>❄</i><i>✦</i></div><div><span class="game-tag">КОЛЛЕКЦИЯ · 8 СУВЕНИРОВ</span><strong>Новогодний кейс</strong><small>Прокрути праздничную ленту и получи виртуальный сувенир.</small><span class="arcade-cta">Открыть бесплатно</span></div></button>
+      <button class="arcade-case upgrade-card" data-arcade="upgrade"><div class="case-illustration upgrade-art" aria-hidden="true"><span>✦</span><i>❄</i><i>✧</i></div><div><span class="game-tag">ГАРАНТИРОВАННЫЙ АПГРЕЙД</span><strong>Мастерская подарков</strong><small>Улучшай сувениры из коллекции с помощью дубликатов.</small><span class="arcade-cta">Улучшить подарок</span></div></button></div>
       <div class="games-grid">
-        <button class="game-card" data-arcade="targets"><span class="game-art blue">❄️</span><span class="game-tag">20 СЕКУНД</span><b>Снежный тир</b><small>Лови снежинки на скорость</small><span class="play-label">Играть</span></button>
+        <button class="game-card" data-arcade="targets"><span class="game-art blue">❄️</span><span class="game-tag">20 СЕКУНД</span><b>Снежный тир</b><small>Меткий снежок приносит подарок</small><span class="play-label">Играть</span></button>
         <button class="game-card" data-arcade="memory"><span class="game-art pink">🎴</span><span class="game-tag">12 КАРТОЧЕК</span><b>Найди пару</b><small>Проверь свою память</small><span class="play-label">Играть</span></button>
         <button class="game-card" data-arcade="reaction"><span class="game-art gold">⚡</span><span class="game-tag">РЕАКЦИЯ</span><b>Новогодняя реакция</b><small>Успей нажать на сигнал</small><span class="play-label">Играть</span></button>
         <button class="game-card" data-arcade="tictactoe"><span class="game-art mint">🎄</span><span class="game-tag">ПРОТИВ БОТА</span><b>Крестики-нолики</b><small>Снежинка против ёлочки</small><span class="play-label">Играть</span></button>
+        <button class="game-card" data-arcade="hook"><span class="game-art blue">🪝</span><span class="game-tag">ЛОВКОСТЬ</span><b>Праздничный хук</b><small>Лови движущиеся подарки</small><span class="play-label">Играть</span></button>
+        <button class="game-card" data-arcade="parkour"><span class="game-art mint">🏔️</span><span class="game-tag">ПЛАТФОРМЕР</span><b>Снежный паркур</b><small>Прыгай и собирай подарки</small><span class="play-label">Играть</span></button>
         <button class="game-card" data-arcade="puzzle"><span class="game-art violet">🧩</span><span class="game-tag">ГОЛОВОЛОМКА</span><b>Зимние пятнашки</b><small>Собери числа по порядку</small><span class="play-label">Играть</span></button>
       </div>
     </section>
     <footer>Счастливого Нового года! <span>2027 ♡</span></footer>
   </main>
   <dialog id="gift-dialog"><div class="dialog-icon">🎁</div><h2>Твой подарок!</h2><p id="gift-text"></p><button class="primary" id="gift-close" autofocus>Забрать пожелание</button></dialog>
+  <dialog id="name-dialog"><h2>Личное поздравление</h2><p>Введи имя, которое появится на открытке.</p><form id="name-form" method="dialog"><label for="greeting-name">Имя</label><input id="greeting-name" maxlength="30" placeholder="Например, Саша" autocomplete="off"><button type="submit" class="primary">Готово</button><button type="button" class="name-cancel" id="name-cancel">Отмена</button></form></dialog>
   <dialog id="arcade-dialog" aria-labelledby="arcade-dialog-title">
     <div class="arcade-dialog-top"><h2 id="arcade-dialog-title"></h2><button class="arcade-close" aria-label="Закрыть игру">×</button></div>
     <div id="arcade-content"></div>
