@@ -1,0 +1,45 @@
+"use strict";
+(()=>{
+const ALL=(1<<9)-1,range=n=>Array.from({length:n},(_,i)=>i),shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const row=i=>Math.floor(i/9),col=i=>i%9,box=i=>Math.floor(row(i)/3)*3+Math.floor(col(i)/3);
+const diffs={easy:{title:"Лёгкое",clues:40},medium:{title:"Среднее",clues:34},hard:{title:"Сложное",clues:28}};
+const key="winter-sudoku-v1";
+function count(board,limit=2){
+ const r=Array(9).fill(0),c=Array(9).fill(0),b=Array(9).fill(0),grid=[...board];let found=0;
+ for(let i=0;i<81;i++)if(grid[i]){const k=1<<(grid[i]-1);if((r[row(i)]|c[col(i)]|b[box(i)])&k)return 0;r[row(i)]|=k;c[col(i)]|=k;b[box(i)]|=k;}
+ function solve(){if(found>=limit)return;let best=-1,mask=0,n=10;for(let i=0;i<81;i++)if(!grid[i]){const m=ALL&~(r[row(i)]|c[col(i)]|b[box(i)]);if(!m)return;let bits=m,k=0;while(bits){bits&=bits-1;k++}if(k<n){n=k;best=i;mask=m;if(n===1)break;}}if(best<0){found++;return;}
+ let ri=row(best),ci=col(best),bi=box(best);while(mask&&found<limit){const bit=mask&-mask;mask^=bit;grid[best]=Math.log2(bit)+1;r[ri]|=bit;c[ci]|=bit;b[bi]|=bit;solve();r[ri]^=bit;c[ci]^=bit;b[bi]^=bit;grid[best]=0;}}
+ solve();return found;
+}
+function generate(diff){
+ const groups=()=>shuffle([0,1,2]).flatMap(g=>shuffle([0,1,2]).map(i=>g*3+i)),R=groups(),C=groups(),D=shuffle([1,2,3,4,5,6,7,8,9]);
+ const solution=range(81).map(i=>D[(R[row(i)]*3+Math.floor(R[row(i)]/3)+C[col(i)])%9]),puzzle=[...solution];let clues=81;
+ for(const i of shuffle(range(81))){if(clues<=diffs[diff].clues)break;const n=puzzle[i];puzzle[i]=0;if(count(puzzle)===1)clues--;else puzzle[i]=n;}
+ return {diff,puzzle,solution,values:[...puzzle],notes:range(81).map(()=>[]),hints:3,errors:0,elapsed:0,done:false};
+}
+function load(){try{const s=JSON.parse(localStorage.getItem(key));if(s&&diffs[s.diff]&&[s.values,s.solution,s.notes,s.puzzle].every(a=>Array.isArray(a)&&a.length===81)&&s.puzzle.every((n,i)=>n===0||n===s.solution[i]))return s;}catch{}return null;}
+function save(state){try{localStorage.setItem(key,JSON.stringify(state))}catch{}}
+window.startNewYearSudoku=root=>{
+ let state=load()||generate("medium"),active=state.values.findIndex((n,i)=>!state.puzzle[i]&&!n),noteMode=false,undo=[],closed=false;
+ if(active<0)active=state.puzzle.findIndex(n=>!n);
+ root.innerHTML='<div class="sd-top"><label for="sd-difficulty">Сложность</label><select id="sd-difficulty"><option value="easy">Лёгкое</option><option value="medium">Среднее</option><option value="hard">Сложное</option></select><button class="sd-tool sd-new">Новая игра</button></div><div class="sd-stats"><div><small>ВРЕМЯ</small><strong class="sd-time">00:00</strong></div><div><small>ОШИБКИ</small><strong class="sd-errors">0</strong></div><div><small>РЕШЕНО</small><strong class="sd-progress-text">0%</strong></div></div><div class="sd-progress"><i></i></div><div class="sd-grid" role="grid" aria-label="Судоку 9 на 9"></div><div class="sd-controls"><button class="sd-tool sd-note" aria-pressed="false">Заметки</button><button class="sd-tool sd-erase">Стереть</button><button class="sd-tool sd-undo">Назад</button><button class="sd-tool sd-hint">Подсказка (3)</button></div><div class="sd-pad" aria-label="Цифры">'+range(9).map(i=>'<button data-number="'+(i+1)+'">'+(i+1)+'</button>').join("")+'</div><p class="sd-feedback" aria-live="polite">Заполни поле цифрами от 1 до 9.</p>';
+ const grid=root.querySelector(".sd-grid"),select=root.querySelector("#sd-difficulty"),feedback=root.querySelector(".sd-feedback"),note=root.querySelector(".sd-note"),hint=root.querySelector(".sd-hint"),undoBtn=root.querySelector(".sd-undo"),erase=root.querySelector(".sd-erase");select.value=state.diff;
+ function timer(){const s=state.elapsed||0;root.querySelector(".sd-time").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+ function stats(){timer();root.querySelector(".sd-errors").textContent=state.errors;const missing=state.puzzle.filter(n=>!n).length,solved=state.values.filter((n,i)=>!state.puzzle[i]&&n===state.solution[i]).length,percent=Math.round(solved/missing*100);root.querySelector(".sd-progress-text").textContent=percent+"%";root.querySelector(".sd-progress i").style.width=percent+"%";hint.textContent="Подсказка ("+state.hints+")";hint.disabled=state.hints<=0||state.done;undoBtn.disabled=!undo.length||state.done;erase.disabled=active<0||!!state.puzzle[active]||state.done;}
+ function render(){const a=active>=0?state.values[active]:0;grid.innerHTML=state.values.map((n,i)=>{let classes=["sd-cell",state.puzzle[i]?"given":"user"];if(i===active)classes.push("selected");if(active>=0&&(row(i)===row(active)||col(i)===col(active)||box(i)===box(active)))classes.push("peer");if(a&&a===n)classes.push("matching");if(n&&n!==state.solution[i])classes.push("wrong");if(col(i)===2||col(i)===5)classes.push("box-right");if(row(i)===2||row(i)===5)classes.push("box-bottom");const notes=state.notes[i]||[];let inside=n?String(n):notes.length?'<span class="sd-notes">'+range(9).map(x=>'<i>'+((notes.includes(x+1))?x+1:"")+'</i>').join("")+'</span>':"";return '<button class="'+classes.join(" ")+'" role="gridcell" data-cell="'+i+'" aria-label="Строка '+(row(i)+1)+', столбец '+(col(i)+1)+', '+(n||"пусто")+'" aria-selected="'+(i===active)+'">'+inside+'</button>'}).join("");note.setAttribute("aria-pressed",String(noteMode));stats();}
+ function checkpoint(){undo.push({values:[...state.values],notes:state.notes.map(a=>[...a]),errors:state.errors});if(undo.length>60)undo.shift();}
+ function finish(){if(state.values.every((n,i)=>n===state.solution[i])){state.done=true;feedback.textContent="Отлично! Судоку решено. Время: "+root.querySelector(".sd-time").textContent+".";}}
+ function selectCell(i,focus=false){active=i;render();if(focus)grid.querySelector('[data-cell="'+i+'"]')?.focus({preventScroll:true});}
+ function insert(n){if(state.done||active<0||state.puzzle[active])return;checkpoint();if(noteMode&&n){if(state.values[active]){state.values[active]=0;state.notes[active]=[];}let a=state.notes[active];state.notes[active]=a.includes(n)?a.filter(x=>x!==n):[...a,n].sort((a,b)=>a-b);feedback.textContent="Заметка обновлена.";}else{const old=state.values[active];state.values[active]=n;state.notes[active]=[];if(n&&n!==state.solution[active]){if(old!==n)state.errors++;feedback.textContent="Эта цифра не подходит. Попробуй другую."}else if(n){feedback.textContent="Верно!";for(let i=0;i<81;i++)if(row(i)===row(active)||col(i)===col(active)||box(i)===box(active))state.notes[i]=(state.notes[i]||[]).filter(x=>x!==n);}else feedback.textContent="Клетка очищена.";}finish();save(state);render();}
+ function restart(diff){state=generate(diff);active=state.values.findIndex((n,i)=>!state.puzzle[i]&&!n);undo=[];noteMode=false;feedback.textContent="Новое судоку готово.";select.value=diff;save(state);render()}
+ grid.addEventListener("click",e=>{const b=e.target.closest("[data-cell]");if(b)selectCell(+b.dataset.cell,true)});root.querySelector(".sd-pad").addEventListener("click",e=>{const b=e.target.closest("[data-number]");if(b)insert(+b.dataset.number)});
+ note.addEventListener("click",()=>{noteMode=!noteMode;feedback.textContent=noteMode?"Режим заметок включён.":"Режим ввода цифр.";render()});
+ erase.addEventListener("click",()=>insert(0));undoBtn.addEventListener("click",()=>{if(!undo.length||state.done)return;Object.assign(state,undo.pop());feedback.textContent="Последний ход отменён.";render();save(state)});
+ hint.addEventListener("click",()=>{if(!state.hints||state.done)return;let i=active;if(i<0||state.puzzle[i]||state.values[i]===state.solution[i])i=state.values.findIndex((n,j)=>!state.puzzle[j]&&n!==state.solution[j]);if(i<0)return;checkpoint();active=i;const n=state.solution[i];state.values[i]=n;state.notes[i]=[];state.hints--;for(let j=0;j<81;j++)if(row(j)===row(i)||col(j)===col(i)||box(j)===box(i))state.notes[j]=(state.notes[j]||[]).filter(x=>x!==n);feedback.textContent="Открыта правильная цифра.";finish();render();save(state)});
+ root.querySelector(".sd-new").addEventListener("click",()=>restart(select.value));select.addEventListener("change",()=>restart(select.value));
+ const onKey=e=>{if(e.target.matches("select,input,textarea"))return;if(/^[1-9]$/.test(e.key)){e.preventDefault();insert(+e.key);return}if(e.key==="Backspace"||e.key==="Delete"){e.preventDefault();insert(0);return}if(e.key==="n"||e.key==="N"){noteMode=!noteMode;render();return}const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9}[e.key];if(delta!==undefined){e.preventDefault();const next=Math.max(0,Math.min(80,(active<0?0:active)+delta));selectCell(next,true)}};
+ root.addEventListener("keydown",onKey);const timerId=setInterval(()=>{if(!closed&&!state.done){state.elapsed=(state.elapsed||0)+1;timer();if(state.elapsed%10===0)save(state)}},1000);
+ render();if(state.done)feedback.textContent="Судоку решено! Можно начать новую игру.";
+ return()=>{closed=true;clearInterval(timerId);root.removeEventListener("keydown",onKey);save(state)};
+};
+})();
