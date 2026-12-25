@@ -61,3 +61,9 @@ body[data-style] .game-card b{font-size:clamp(1.05rem,2.1vw,1.35rem);line-height
 body[data-style] .section-head h2{line-height:1.13}
 body[data-style="minimal"] .game-card b,body[data-style="minimal"] .section-head h2{font-family:var(--holiday-display)}
 @media(max-width:600px){body[data-style] .hero h1,body[data-style="cinema"] .hero h1{font-size:clamp(2.6rem,10vw,4.2rem);line-height:1.05;letter-spacing:0}body[data-style] .game-card b{font-size:1.15rem}body[data-style] .section-head h2{font-size:clamp(1.65rem,6vw,2.65rem)}body[data-style] .arcade-dialog-top h2{font-size:1.7rem}}
+
+/* Desktop game shelf: 12 games in two balanced rows of six. */
+@media (min-width: 901px) {
+  .games-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .game-card b, .game-card .game-tag { overflow-wrap: anywhere; }
+}
